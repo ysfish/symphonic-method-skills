@@ -13,8 +13,8 @@ on:
         description: "Dry run: list what would change, commit nothing"
         type: boolean
         default: true
-  # schedule:
-  #   - cron: "23 10 * * 1"   # Mondays, 10:23 UTC
+  schedule:
+    - cron: "23 10 * * 1"   # Mondays, 10:23 UTC
 
 permissions:
   contents: write
