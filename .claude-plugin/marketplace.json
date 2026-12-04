@@ -1,0 +1,12 @@
+{
+  "name": "symphonic-method",
+  "owner": { "name": "YSFish", "url": "https://github.com/ysfish" },
+  "description": "The Symphonic Method skill set, from Symphony From Chaos.",
+  "plugins": [
+    {
+      "name": "symphonic-method",
+      "source": "./",
+      "description": "Five skills for working with any AI assistant from plain notes you keep yourself: set me up, new subject, handoff, sound check and tidy my notes."
+    }
+  ]
+}
