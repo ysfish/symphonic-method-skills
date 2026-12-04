@@ -58,4 +58,4 @@ change them for any purpose, with credit, such as:
 > Based on the Symphonic Method skill set from Symphony From Chaos
 > (https://symphonyfromchaos.com), CC BY 4.0.
 
-`tools/sync.py` and the workflow are MIT. See [LICENSE.md](LICENSE.md).
+The sync workflow is MIT. See [LICENSE.md](LICENSE.md).

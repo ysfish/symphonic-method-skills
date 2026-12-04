@@ -13,7 +13,7 @@ enough:
 
 ## The scripts: MIT
 
-`tools/sync.py` and the workflow in `.github/workflows/` are under the MIT license:
+The workflow in `.github/workflows/` is under the MIT license:
 
 ```text
 MIT License
