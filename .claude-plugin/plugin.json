@@ -1,10 +1,22 @@
 {
   "name": "symphonic-method",
   "displayName": "The Symphonic Method",
+  "version": "1.0.0",
   "description": "Five skills for working with any AI assistant from plain notes you keep yourself: set me up, new subject, handoff, sound check and tidy my notes. Turn notes into harmony.",
-  "author": { "name": "YSFish", "url": "https://github.com/ysfish" },
+  "author": {
+    "name": "YSFish",
+    "url": "https://github.com/ysfish"
+  },
   "homepage": "https://symphonyfromchaos.com/SKILL-SET/",
   "repository": "https://github.com/ysfish/symphonic-method-skills",
   "license": "CC-BY-4.0",
-  "keywords": ["notes", "handoff", "memory", "context", "beginner", "productivity", "symphonic-method"]
+  "keywords": [
+    "notes",
+    "handoff",
+    "memory",
+    "context",
+    "beginner",
+    "productivity",
+    "symphonic-method"
+  ]
 }
