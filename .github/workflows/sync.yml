@@ -1,9 +1,11 @@
 # Copies the skills from ysfish/ai-primer, where they're written, into this repo.
-# Run it by hand from the Actions tab ("Sync skills" → "Run workflow"). It starts as a
-# dry run, which only lists what would change; untick "Dry run" to copy and commit.
+# It runs every Monday, and by hand from the Actions tab ("Sync skills" → "Run
+# workflow"), where it starts as a dry run that only lists what would change; untick
+# "Dry run" to copy and commit.
 #
-# Once a manual run has worked, the weekly schedule below can be switched on by
-# removing the # in front of its two lines.
+# The copy is done right here in the workflow, not by a script file in the repo,
+# because the whole repo is the plugin and Anthropic's directory accepts only text,
+# Markdown, JSON, YAML and image files in a plugin.
 name: Sync skills
 
 on:
@@ -41,11 +43,33 @@ jobs:
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
         run: |
-          if [ "$DRY_RUN" = "true" ]; then
-            python3 tools/sync.py upstream --dry-run
-          else
-            python3 tools/sync.py upstream
-          fi
+          set -euo pipefail
+          # Each line: the file here, then where it comes from in ai-primer.
+          changed=0
+          while read -r dest src; do
+            [ -z "$dest" ] && continue
+            if [ ! -f "upstream/$src" ]; then echo "Missing in ai-primer: $src"; exit 1; fi
+            if [ -f "$dest" ] && cmp -s "upstream/$src" "$dest"; then
+              echo "unchanged:   $dest"
+              continue
+            fi
+            changed=$((changed + 1))
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "would write: $dest (from $src)"
+            else
+              mkdir -p "$(dirname "$dest")"
+              cp "upstream/$src" "$dest"
+              echo "wrote:       $dest (from $src)"
+            fi
+          done <<'LIST'
+          skills/set-me-up/SKILL.md        setup/SKILL.md
+          skills/set-me-up/WALKTHROUGH.md  setup/WALKTHROUGH.md
+          skills/new-subject/SKILL.md      skills/new-subject/SKILL.md
+          skills/handoff/SKILL.md          skills/handoff/SKILL.md
+          skills/sound-check/SKILL.md      skills/sound-check/SKILL.md
+          skills/tidy-notes/SKILL.md       skills/tidy-notes/SKILL.md
+          LIST
+          echo "$changed file(s) changed$([ "$DRY_RUN" = "true" ] && echo ' (dry run)')."
 
       - name: Commit any changes
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
