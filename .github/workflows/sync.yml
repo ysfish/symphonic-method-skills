@@ -1,7 +1,8 @@
 # Copies the skills from ysfish/ai-primer, where they're written, into this repo.
 # It runs every Monday, and by hand from the Actions tab ("Sync skills" → "Run
 # workflow"), where it starts as a dry run that only lists what would change; untick
-# "Dry run" to copy and commit.
+# "Dry run" to copy and commit. When it copies a change, it also raises the last number
+# of the plugin's version in .claude-plugin/plugin.json, so installs pick up the update.
 #
 # The copy is done right here in the workflow, not by a script file in the repo,
 # because the whole repo is the plugin and Anthropic's directory accepts only text,
@@ -74,13 +75,28 @@ jobs:
       - name: Commit any changes
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
         run: |
+          set -euo pipefail
           git add skills
           if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0
           fi
+          # A skill changed, so raise the plugin's version (1.0.0 to 1.0.1), or Claude
+          # Code and Anthropic's directory won't treat it as a new release.
+          version="$(python3 - <<'PY'
+          import json, re
+          path = ".claude-plugin/plugin.json"
+          data = json.load(open(path))
+          major, minor, patch = (int(n) for n in re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", data["version"]).groups())
+          data["version"] = f"{major}.{minor}.{patch + 1}"
+          open(path, "w").write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+          print(data["version"])
+          PY
+          )"
+          git add .claude-plugin/plugin.json
           upstream_sha="$(git -C upstream rev-parse --short HEAD)"
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -m "Sync skills from ysfish/ai-primer@${upstream_sha}"
+              commit -m "Sync skills from ysfish/ai-primer@${upstream_sha} (version ${version})"
           git push
+          echo "Committed version ${version}."
